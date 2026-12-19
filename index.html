@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明印 · 作品自查</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><nav><div class="brand"><i>明</i> 明印 <span>作品自查</span></div>
+<div class="row"><span id="identity">免登录 · 本机自查</span><button id="account" class="alt">登录 / 注册</button></div></nav></header>
+<main>
+<div id="msg" role="status" hidden></div>
+<div class="row lead"><div><h1>核对标识与素材来源</h1><p id="subtitle">图片仅在本机处理。保留原件，仅为已授权的 PNG 生成副本。</p></div>
+<a class="btn alt right" href="/export" id="allCsv">导出全部登记表 ↓</a></div>
+<div class="grid"><aside>
+<section id="mail" hidden><div class="row"><h2>协作记录</h2><button id="refresh" class="link right">刷新</button></div>
+<div id="alerts" aria-live="polite"></div><div id="tasks"></div></section>
+<section id="batch"><div class="row"><h2>检查队列</h2><span class="pill right">Windows OCR</span></div>
+<label id="drop"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21v6h22v-6M16 22V4m-7 7 7-7 7 7"/></svg>
+<strong>选择图片或拖到这里</strong><small>PNG / JPEG · 可多选<br>单张 ≤ 10 MB，最多 1400 万像素</small><input id="files" type="file" multiple accept="image/png,image/jpeg"></label>
+<div id="progress" role="status">等待选图</div><progress id="bar" max="1" value="0"></progress>
+<p id="tally"></p><select id="filter" aria-label="筛选检查队列" onchange="list()"><option value="all">全部作品</option><option value="review">待复核或未检出</option><option value="locked">只读或已生成副本</option><option value="todo">未登记、待核实或待保存</option><option value="error">处理失败</option></select>
+<a href="#detail" id="jump" hidden>查看当前作品 ↓</a><div id="list"></div></section>
+<section id="recent" hidden><h2>已保存的登记</h2><p>重选相同原件继续。仅保存摘要和登记资料。</p><div id="records"></div>
+<label id="restoreLabel" hidden>重选原件<input id="restoreFile" type="file" accept="image/png,image/jpeg"></label><p id="restoreState" role="status"></p></section>
+</aside>
+<div id="workspace">
+<section id="review" hidden tabindex="-1"></section>
+<div id="inspect">
+<section id="check">
+<div id="intro"><div class="art"><svg viewBox="0 0 440 195" width="400" aria-hidden="true">
+<rect x="110" y="20" width="222" height="149" rx="11" fill="#b6d7cb" transform="rotate(-8 220 95)"/>
+<rect x="111" y="23" width="222" height="149" rx="11" fill="#fff" stroke="#92bbae"/>
+<rect x="121" y="33" width="202" height="129" rx="5" fill="#e2f2ec"/>
+<circle cx="266" cy="72" r="21" fill="#ffb76c"/><path d="M121 122L175 80 246 130 285 100 323 121V162H121Z" fill="#69ad9e"/><path d="M121 144L222 114 323 145V162H121Z" fill="#25685f"/>
+<rect x="240" y="132" width="70" height="23" fill="#fff" rx="4"/><text x="250" y="148" fill="#17483f" font-size="13">AI 生成</text>
+<path d="M231 136v-12h13m60 0h13v12m0 16v10h-13m-60 0h-13v-10" stroke="#d57721" stroke-width="3" fill="none"/>
+</svg></div>
+<h2>先选一张作品，逐项核对</h2><p>选择自己的 PNG 或 JPEG，可一次核对多张。点击识别文字查看原图位置。</p>
+<div class="three guide"><article><small>01　画面</small><b>显式标识</b>检查文字、边角和字高，排除课程标题。</article><article><small>02　文件</small><b>隐式字段</b>读出已有声明，标明禁止写入的原因。</article><article><small>03　授权</small><b>素材来源</b>逐项登记许可范围，导出 CSV 并复查副本。</article></div>
+<p class="foot">OCR 不能判定作者或权属。需要他人复核时，可在选图前登录本机协作账号。</p></div>
+<div id="detail" tabindex="-1" hidden><div class="row"><b id="filename"></b><a class="right" id="goRegister" href="#register">登记来源 ↓</a></div>
+<div class="three" id="states"></div><div id="next"></div>
+<div class="two evidence"><div><div id="photo"><img id="preview" alt="当前待核对作品"><div id="rect"></div></div><b id="boxNote"></b><details><summary>原件 SHA256 与尺寸</summary><p id="hash"></p></details></div>
+<div><h2 id="result"></h2><p id="risk"></p><div id="words"></div><small>点文字定位橙框。边区取短边 12%，字高按短边估算。OCR 不提供置信度。</small></div></div>
+<hr><h3>02　原件隐式字段</h3><div id="status"></div><pre id="meta"></pre></div></section>
+<section id="register" hidden><h2>03　授权来源与登记</h2><b id="editing"></b>
+<p>每项素材单独登记。资料不足可先保存，重选原件恢复。仅填写必要的授权信息，请勿粘贴密码或个人证件。</p>
+<form id="work" novalidate><div id="revision" hidden></div><div id="workIssues" class="errors" role="alert" hidden></div><div id="src"></div><button class="alt" type="button" onclick="add();reconfirm()">＋ 添加素材</button>
+<div class="two"><label>AI 参与说明<input maxlength="200" name="ai" placeholder="说明生成或辅助环节"></label><label>复核人<input maxlength="60" name="reviewer" list="reviewers" placeholder="填写复核人或自查编号"><datalist id="reviewers"></datalist></label></div>
+<label>画面核对记录<input name="comment" maxlength="400" placeholder="标识在哪，文字是否清晰，有无误报"></label>
+<div id="plan"><h3>拟写入副本的声明</h3><small>制作方、制作编号分别同步至传播方、传播编号，两个保留字段留空。只添加隐式字段，画面不变。</small>
+<div class="three"><label>属性<select name="label"><option value="1">1 · 确定</option><option value="2">2 · 可能</option><option value="3">3 · 疑似</option></select></label><label>制作方编码<input name="producer" maxlength="96"></label><label>制作编号<input name="code" maxlength="96"></label></div>
+</div><label><input type="checkbox" name="rights"> 我已核对全部来源与许可，写入副本时已获授权且制作方及编号真实有效</label>
+<label id="consent" hidden><input type="checkbox" name="share"> 同意向指定本机复核人共享检测和登记记录，生成后双方可取回授权副本</label>
+<div class="row"><button id="registerBtn" type="button" class="alt" onclick="run(()=>submitWork(false))">保存登记</button><button type="button" id="write" onclick="run(()=>submitWork(true))">下载带标识副本</button><a id="one" hidden>导出当前作品</a></div>
+<p id="saved" role="status"></p><p id="why" role="status"></p></form>
+<article hidden id="receipt"></article><div id="recover"></div></section>
+</div><section id="verify" hidden><h2>从硬盘核对交付文件</h2><p>选入同一作品的原件、下载的副本及单件 CSV。逐项比对登记摘要，重新解析七字段。</p>
+<div class="three"><label>原件<input id="originalFile" type="file" accept=".png"></label><label>副本<input id="copyFile" type="file" accept=".png"></label><label>单件登记表<input id="csvFile" type="file" accept=".csv"></label></div>
+<button type="button" id="verifyBtn">核验三份文件</button><div id="proof" role="status"></div></section>
+</div></div></main>
+<dialog id="signin" aria-labelledby="authTitle"><form id="credentials" novalidate><div class="row"><h2 id="authTitle">本机协作</h2><button class="link right" type="button" onclick="$('signin').close()">关闭</button></div>
+<p>个人自查无需注册。协作双方请使用独立浏览器或隐私窗口。账号仅在此电脑的本工具内有效。</p>
+<label>账号<input name="name" autocomplete="username" placeholder="中文、字母或数字，2–24 位"></label>
+<label>密码<input type="password" name="password" autocomplete="current-password" placeholder="10–100 个字符"></label>
+<label>注册角色<select name="role"><option>创作者</option><option>复核人</option></select></label>
+<small>注册后角色固定。已有账号直接登录，系统按原角色恢复记录。</small>
+<p id="authError" role="alert"></p><div class="row"><button value="login">登录</button><button class="alt" value="signup">注册并登录</button></div></form></dialog>
+<script src="/ui.js"></script><script src="/forms.js"></script><script src="/inspect.js"></script><script src="/desk.js"></script></body></html>

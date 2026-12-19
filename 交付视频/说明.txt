@@ -1,0 +1,10 @@
+明印 · AIGC 作品标识和版权自查工具
+操作实录.mp4　63 秒，1280 × 720，12 fps，H.264 / yuv420p，无声，完整解码 756 帧。两端从本机独立登录后的页面开始，录制前后完成登录验证，账号为隔离库自建身份，海报为程序自绘，输入仅用于功能验证。
+
+00–09 秒　创作者选择远山海报，检查左下角文字、字高及文件声明。inspect.js 的 scan、show、mark → POST /scan → app.py 的 api、decode、ocr 与 ocr.ps1 → reports。
+09–27 秒　逐项填写来源、使用范围、AI 参与、复核意见和制作编号，确认授权并送审。inspect.js 的 submitWork、forms.js 的 checkWork → POST /submit → validation.py 的 registration_issues、app.py 的 registration、desk.py 的 submit 和 notify → works、reviews、notices。
+27–43 秒　切到独立复核人窗口，从通知打开原件，逐项核对并写明通过依据。desk.js 的 refresh、openCase、matchOriginal、doTask → GET /inbox、POST /case 和 /decision → desk.py 的 inbox、detail、decide → reviews、notices。
+43–50 秒　创作者收到反馈后重选原件，确认授权并生成副本。desk.js 的 downloadTeam → POST /issue 和 /readback → app.py 的 workflow、writecopy、verified → copies、reviews。
+50–63 秒　刷新重开已生成记录，导出 CSV，从硬盘重选原件、副本和登记表。desk.js 的 verifyBtn 点击处理、sha256 → GET /export、POST /readback 和 /verify-csv → app.py 的 csv_export、verified。最后显示三件核验通过、七字段与 1 条来源。
+
+实际结果　录制用 SQLite 产生 1 轮已生成复核、1 份授权副本、3 条业务通知。另一次独立验收覆盖退回重送、服务重启和权限，25 项通过。core.py 负责 HTTP、Cookie 及 SQLite 连接，desk.py 的 auth、identity 使用 accounts、sessions。数据目录由 APP_DATA 指定，录制和测试均使用新库。本片未包含任何发布或版本记录。
